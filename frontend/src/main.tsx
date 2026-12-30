@@ -1,4 +1,5 @@
 import "@fontsource-variable/archivo";
+import "@fontsource-variable/baloo-2";
 import "@fontsource/ibm-plex-mono/400.css";
 import "@fontsource/ibm-plex-mono/500.css";
 import "@fontsource/ibm-plex-mono/600.css";
@@ -6,9 +7,9 @@ import "./styles/tokens.css";
 import "./styles/base.css";
 import { StrictMode, type ComponentProps } from "react";
 import { createRoot } from "react-dom/client";
-import { App } from "./App";
 import { httpApi } from "./data/api";
 import { ArgusProvider } from "./data/store";
+import { Root } from "./story/Root";
 
 type Source = Omit<ComponentProps<typeof ArgusProvider>, "children">;
 
@@ -27,7 +28,7 @@ async function start() {
   createRoot(document.getElementById("root")!).render(
     <StrictMode>
       <ArgusProvider {...source}>
-        <App />
+        <Root />
       </ArgusProvider>
     </StrictMode>,
   );

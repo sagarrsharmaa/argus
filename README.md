@@ -175,6 +175,7 @@ If a session does not start, check that the voice process is still running and t
 ## Limits
 
 - CTU-13 is from one university network in 2011. The held-out captures come from that same network, so they do not show how ARGUS would do elsewhere.
+- Captures 50 and 51 contain the same ten infected addresses, recorded on two days, so they are two tests of ten machines and not twenty separate machines. Three of those addresses are also the infected ones in the tuning captures 52 and 53. ARGUS does not use addresses as a feature.
 - Captures 52 and 53 have three bots each. We show counts, because percentages of three mislead.
 - Only detection has a held-out test. The claim checks were also set on 52 and 53.
 - An attacker can avoid grouping with random timing, padded sizes or separate servers for each device.

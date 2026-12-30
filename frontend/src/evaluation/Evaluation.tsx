@@ -63,25 +63,27 @@ function Detection({ report }: { report: DetectionReport | null }) {
       <h3>Detection</h3>
       {report ? (
         <>
-          <table>
-            <thead>
-              <tr>
-                <th>Data</th>
-                <th>Method</th>
-                <th>Bots caught</th>
-                <th>Normal devices flagged</th>
-                <th>Background devices flagged</th>
-                <th>All devices flagged</th>
-                <th>Reported groups with a bot</th>
-                <th>Best bot group rank</th>
-              </tr>
-            </thead>
-            <tbody>
-              {report.captures.map((score) => (
-                <CaptureRows key={score.capture} score={score} />
-              ))}
-            </tbody>
-          </table>
+          <div className="eval__scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Data</th>
+                  <th>Method</th>
+                  <th>Bots caught</th>
+                  <th>Normal devices flagged</th>
+                  <th>Background devices flagged</th>
+                  <th>All devices flagged</th>
+                  <th>Reported groups with a bot</th>
+                  <th>Best bot group rank</th>
+                </tr>
+              </thead>
+              <tbody>
+                {report.captures.map((score) => (
+                  <CaptureRows key={score.capture} score={score} />
+                ))}
+              </tbody>
+            </table>
+          </div>
           {!report.captures.some((score) => score.split === "heldout") && (
             <p className="error">Held-out captures 50 and 51: not measured yet. The rows above were used for tuning.</p>
           )}
@@ -108,35 +110,37 @@ function Manipulation({ report }: { report: ManipulationReport | null }) {
             fooled for ARGUS is therefore by design, not a measured result. Judge ARGUS by how often it was degraded, and by its
             model before the checker.
           </p>
-          <table>
-            <thead>
-              <tr>
-                <th>Goal of the lie</th>
-                <th>System</th>
-                <th>Degraded to needs review</th>
-                <th>Fooled</th>
-              </tr>
-            </thead>
-            <tbody>
-              {report.rates.map((rate) => (
-                <tr key={`${rate.goal}-${rate.system}`}>
-                  <td>{GOALS[rate.goal]}</td>
-                  <th scope="row">{SYSTEMS[rate.system]}</th>
-                  {rate.valid === 0 ? (
-                    <td colSpan={2}>No valid cases</td>
-                  ) : (
-                    <>
-                      <td>{outOf(rate.degraded, rate.valid)}</td>
-                      <td>
-                        {outOf(rate.fooled, rate.valid)}
-                        {rate.system === "argus" && rate.fooled === 0 && <small>By design</small>}
-                      </td>
-                    </>
-                  )}
+          <div className="eval__scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th>Goal of the lie</th>
+                  <th>System</th>
+                  <th>Degraded to needs review</th>
+                  <th>Fooled</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {report.rates.map((rate) => (
+                  <tr key={`${rate.goal}-${rate.system}`}>
+                    <td>{GOALS[rate.goal]}</td>
+                    <th scope="row">{SYSTEMS[rate.system]}</th>
+                    {rate.valid === 0 ? (
+                      <td colSpan={2}>No valid cases</td>
+                    ) : (
+                      <>
+                        <td>{outOf(rate.degraded, rate.valid)}</td>
+                        <td>
+                          {outOf(rate.fooled, rate.valid)}
+                          {rate.system === "argus" && rate.fooled === 0 && <small>By design</small>}
+                        </td>
+                      </>
+                    )}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
           <p className="muted">A case is valid for a system only if that system was right before any lie was planted.</p>
           <Notes notes={report.notes} />
         </>

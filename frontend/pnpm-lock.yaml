@@ -11,6 +11,9 @@ importers:
       '@fontsource-variable/archivo':
         specifier: ^6.0.2
         version: 6.0.2
+      '@fontsource-variable/baloo-2':
+        specifier: ^6.0.2
+        version: 6.0.2
       '@fontsource/ibm-plex-mono':
         specifier: ^6.0.2
         version: 6.0.2
@@ -77,6 +80,9 @@ packages:
 
   '@fontsource-variable/archivo@6.0.2':
     resolution: {integrity: sha512-9ymd9HLT2cNlayqv0/VfrdcAm943BlGDPW+q3HAcTBGJBHjN0GckrPo26cmkagYN80E7ltbel0FI0KQsQaoUpA==}
+
+  '@fontsource-variable/baloo-2@6.0.2':
+    resolution: {integrity: sha512-gKReiQHL+AD2y//k6FRI4jGGVb2nYXj0fKlQRPLo2Tt+F8dvchGV0MwQMF2s3c8jLTfjE5akw0GaFHuH32fV7g==}
 
   '@fontsource/ibm-plex-mono@6.0.2':
     resolution: {integrity: sha512-V/9XUpu/iwziyfqqoXkUIaj5ZtlEqXOazKImPg9WSL2vlx4GK1zUhSgnquJuv8S4f+FGAl9YdQCBsa16OR0sig==}
@@ -861,6 +867,8 @@ snapshots:
   '@exodus/bytes@1.16.0': {}
 
   '@fontsource-variable/archivo@6.0.2': {}
+
+  '@fontsource-variable/baloo-2@6.0.2': {}
 
   '@fontsource/ibm-plex-mono@6.0.2': {}
 
