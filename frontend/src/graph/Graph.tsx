@@ -7,7 +7,9 @@ import type { Incident, Link, Node } from "../types";
 import { layoutGraph, markScale, sharedServers, type Placed } from "./layout";
 import "./graph.css";
 
+/** The grid's own radius comes from the layout. */
 const RADIUS: Record<Placed["tier"], number> = { grid: 15, group: 17, shared: 10, context: 5, hidden: 4 };
+const MOVE_MS = 700; // --move in tokens.css
 
 type Hover = { kind: "node"; node: Node } | { kind: "link"; link: Link } | null;
 
@@ -169,10 +171,22 @@ function GraphCanvas({ incident }: { incident: Incident }) {
   const lit = useLit();
   const { ref, width, height } = useSize();
   const [hover, setHover] = useState<Hover>(null);
-  const { places, centre, groupRadius } = useMemo(
+  const { places, centre, groupRadius, gridMark } = useMemo(
     () => layoutGraph(incident, view, width, height),
     [incident, view, width, height],
   );
+  // Marks glide when the view changes. When only the panel changes size, such as while the page loads,
+  // they jump: gliding would draw them across each other for most of a second.
+  const size = `${width}x${height}`;
+  const drawn = useRef({ view, size, movedAt: -MOVE_MS });
+  const still =
+    drawn.current.view === view &&
+    drawn.current.size !== size &&
+    performance.now() - drawn.current.movedAt > MOVE_MS;
+  useEffect(() => {
+    const { view: before, movedAt } = drawn.current;
+    drawn.current = { view, size, movedAt: before === view ? movedAt : performance.now() };
+  }, [view, size]);
   const grouped = view === "group";
   const linkKey = (link: Link) => `${link.a}-${link.b}`;
   const reachable = (node: Node) => !["context", "hidden"].includes(places.get(node.id)?.tier ?? "hidden");
@@ -212,7 +226,7 @@ function GraphCanvas({ incident }: { incident: Incident }) {
   const tip = tipAt();
 
   return (
-    <div className="graph__stage" ref={ref} data-view={view}>
+    <div className="graph__stage" ref={ref} data-view={view} data-still={still}>
       <svg
         width={width}
         height={height}
@@ -273,7 +287,8 @@ function GraphCanvas({ incident }: { incident: Incident }) {
           const place = at(node.id);
           if (!place) return null;
           const hidden = place.tier === "hidden";
-          const r = RADIUS[place.tier] * scale;
+          const mark = place.tier === "grid" ? gridMark : null;
+          const r = mark?.radius ?? RADIUS[place.tier] * scale;
           const flagged = node.baseline?.flagged ?? false;
           const labelled = place.tier !== "context" && !hidden;
           // Group labels point outward, or above and below on a narrow canvas. Servers beside the group
@@ -312,7 +327,12 @@ function GraphCanvas({ incident }: { incident: Incident }) {
                 <circle className="node__mark" r={r} style={grouped ? { fill: riskFill(node.risk) } : undefined} />
               )}
               {!grouped && node.baseline && (
-                <text className="node__rank" textAnchor="middle" dy="0.36em">
+                <text
+                  className="node__rank"
+                  textAnchor="middle"
+                  dy="0.36em"
+                  style={mark ? { fontSize: mark.radius } : undefined}
+                >
                   {node.baseline.rank}
                 </text>
               )}
@@ -320,8 +340,9 @@ function GraphCanvas({ incident }: { incident: Incident }) {
                 <text
                   className="node__label"
                   x={cos * (r + 7)}
-                  y={Math.sin(outward) * (r + 13)}
+                  y={mark?.labelY ?? Math.sin(outward) * (r + 13)}
                   dy="0.32em"
+                  style={mark ? { fontSize: mark.fontSize } : undefined}
                   textAnchor={anchor}
                 >
                   {node.role === "server" ? node.id : shortIp(node.id)}

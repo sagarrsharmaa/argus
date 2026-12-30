@@ -103,7 +103,12 @@
   top: 0;
   z-index: 6;
 }
+/* Always one line high. The opened text hangs over the page, so the board keeps its size. */
 .banner--recorded details {
+  flex: 1 1 20rem;
+  min-width: 0;
+  height: 1.4em;
+  align-self: center;
   font-size: var(--t-xs);
   font-weight: 400;
 }
@@ -112,7 +117,9 @@
 }
 .banner--recorded details p {
   max-width: 80ch;
-  padding: var(--s1) 0;
+  margin-left: calc(-1 * var(--s3));
+  padding: var(--s1) var(--s3);
+  background: var(--ink);
 }
 .source {
   color: var(--ink-2);

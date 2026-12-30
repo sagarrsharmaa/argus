@@ -38,6 +38,7 @@
 }
 .graph__caption {
   min-height: 4.2em;
+  margin-bottom: var(--s2);
   color: var(--ink-2);
 }
 .graph__caption strong {
@@ -47,6 +48,21 @@
   position: relative;
   flex: 1;
   min-height: 260px;
+}
+/* A narrow screen fits few columns, so the grid needs more rows. The page scrolls there. */
+@media (max-width: 559px) {
+  .graph__stage {
+    min-height: 400px;
+  }
+}
+/* On the one-screen layout the panel cannot grow, so the canvas gives way and the legend stays inside. */
+@media (min-width: 1200px) and (min-height: 760px) {
+  .graph__stage {
+    min-height: 200px;
+  }
+}
+.graph__stage[data-still="true"] .node {
+  transition: none;
 }
 .graph__stage > svg {
   position: absolute;
