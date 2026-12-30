@@ -115,9 +115,20 @@ function Call({ analysisId }: { analysisId: string | null }) {
 
 /** Read-only by design: this file and voiceSession.ts have no way to approve containment. */
 export function Voice() {
-  const { health, analysis, loadError } = useArgus();
+  const { health, analysis, loadError, recorded } = useArgus();
   const voice = health?.voice;
   const analysisId = analysis.argus.result ? analysis.id : null;
+  if (recorded) {
+    return (
+      <section className="panel voice" aria-label="Voice analyst">
+        <div className="panel__head">
+          <h2 className="panel__title">Ask by voice</h2>
+          <span className="badge badge--review">Unavailable here</span>
+        </div>
+        <p className="muted">Voice is not part of the public demo. It belongs to the live laptop version.</p>
+      </section>
+    );
+  }
   return (
     <section className="panel voice" aria-label="Voice analyst">
       <div className="panel__head">
@@ -131,11 +142,12 @@ export function Voice() {
           <p>Voice is off. Everything else works without it.</p>
           <p className="muted">
             Server says: {voice.reason}. Add the missing values to <code className="mono">.env</code> and restart the
-            API. Voice has not been tested with a live service.
+            API.
           </p>
         </>
       )}
-      {voice?.configured && <Call key={analysisId ?? "none"} analysisId={analysisId} />}
+      {/* The first test is settled at build time, which keeps the voice code out of the public bundle. */}
+      {import.meta.env.VITE_RECORDED !== "1" && voice?.configured && <Call key={analysisId ?? "none"} analysisId={analysisId} />}
     </section>
   );
 }

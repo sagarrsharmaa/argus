@@ -5,6 +5,7 @@ import { GraphPanel } from "./graph/Graph";
 import { Approval } from "./panels/Approval";
 import { AttackBox } from "./panels/AttackBox";
 import { Evidence } from "./panels/Evidence";
+import { RecordedAttackBox } from "./panels/RecordedAttackBox";
 import { SideBySide } from "./panels/SideBySide";
 import { Voice } from "./panels/Voice";
 import { Timeline } from "./timeline/Timeline";
@@ -62,9 +63,38 @@ function Header({ onEvaluation }: { onEvaluation: () => void }) {
   );
 }
 
+function RecordedBanner() {
+  const { manifest } = useArgus();
+  return (
+    <div className="banner banner--stop banner--recorded">
+      <p>RECORDED DEMO: real ARGUS runs, replayed. Nothing is analysed live.</p>
+      {manifest && (
+        <details>
+          <summary>
+            Recorded {manifest.recorded_at.slice(0, 10)} with {manifest.provider.model ?? manifest.provider.label}
+          </summary>
+          <p>{manifest.selection_rule}</p>
+          <p>{manifest.about}</p>
+          <p>The replay speed is ours. The office incidents are fully synthetic.</p>
+        </details>
+      )}
+    </div>
+  );
+}
+
+function Citation() {
+  return (
+    <footer className="source">
+      Campus traffic: CTU-13, Stratosphere Laboratory. S. Garcia, M. Grill, J. Stiborek, A. Zunino, “An empirical
+      comparison of botnet detection methods”, <i>Computers and Security</i> 45 (2014) 100-123. Office incidents are
+      synthetic.
+    </footer>
+  );
+}
+
 function Banners() {
-  const { fixture, health, incident, loadError, analysis } = useArgus();
-  const cached = [analysis.argus, analysis.naive].filter((arm) => arm.result?.from_cache).length;
+  const { fixture, recorded, health, incident, loadError, analysis } = useArgus();
+  const cached = recorded ? 0 : [analysis.argus, analysis.naive].filter((arm) => arm.result?.from_cache).length;
   return (
     <div className="banners">
       {(fixture || incident?.fixture) && (
@@ -93,6 +123,7 @@ function Banners() {
 }
 
 export function App() {
+  const { recorded } = useArgus();
   const [showEvaluation, setShowEvaluation] = useState(false);
   return (
     <div className="app">
@@ -100,6 +131,7 @@ export function App() {
         Skip to the attack box
       </a>
       <Header onEvaluation={() => setShowEvaluation(true)} />
+      {recorded && <RecordedBanner />}
       <Banners />
       <main className="board">
         <div className="board__network">
@@ -108,7 +140,7 @@ export function App() {
         </div>
         <div className="board__case">
           <div className="board__contest">
-            <AttackBox />
+            {recorded ? <RecordedAttackBox /> : <AttackBox />}
             <SideBySide />
           </div>
           <div className="board__proof">
@@ -120,6 +152,7 @@ export function App() {
           </div>
         </div>
       </main>
+      {recorded && <Citation />}
       {showEvaluation && <EvaluationDialog onClose={() => setShowEvaluation(false)} />}
     </div>
   );

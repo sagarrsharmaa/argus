@@ -11,10 +11,11 @@ const ARM: Record<Mode, { name: string; what: string }> = {
 };
 
 function Progress({ arm }: { arm: ArmState }) {
+  const { recorded } = useArgus();
   return (
     <div className="arm__progress">
       <p>
-        <span className="pulse" aria-hidden="true" /> Investigating
+        <span className="pulse" aria-hidden="true" /> {recorded ? "Replaying" : "Investigating"}
       </p>
       <ol className="mono">
         {arm.tools.map((call, i) => (
@@ -87,6 +88,7 @@ interface ArmProps {
 }
 
 function Arm({ mode, arm, stopped }: ArmProps) {
+  const { recorded } = useArgus();
   const { result } = arm;
   const provider = arm.provider?.label;
   return (
@@ -108,7 +110,9 @@ function Arm({ mode, arm, stopped }: ArmProps) {
         {result && <RunBadges result={result} />}
         {result && (
           <span className="muted">
-            {plural(result.llm_calls, "model call")}, {result.seconds.toFixed(1)} s
+            {plural(result.llm_calls, "model call")}
+            {/* With saved replies the time says nothing about the model, and a replay is not a run. */}
+            {!(recorded && result.from_cache) && `, ${result.seconds.toFixed(1)} s`}
           </span>
         )}
       </p>
@@ -136,7 +140,7 @@ function comparison(naive: ArmResult | null, argus: ArmResult | null): string | 
 }
 
 export function SideBySide() {
-  const { analysis } = useArgus();
+  const { analysis, recorded } = useArgus();
   const { injection, status, naive, argus } = analysis;
   const over = status === "done" || status === "failed";
   const stopped = !over ? null : analysis.id ? "Stopped before it finished." : "Not started.";
@@ -149,7 +153,9 @@ export function SideBySide() {
       </div>
       {status === "idle" ? (
         <p className="empty">
-          Plant a lie, or investigate without one. An ordinary AI agent and ARGUS will then examine the same evidence.
+          {recorded
+            ? "Replay a recorded lie, or the run without one. An ordinary AI agent and ARGUS examined the same evidence."
+            : "Plant a lie, or investigate without one. An ordinary AI agent and ARGUS will then examine the same evidence."}
         </p>
       ) : (
         <>

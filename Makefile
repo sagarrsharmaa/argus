@@ -1,5 +1,5 @@
 .DEFAULT_GOAL := help
-.PHONY: help setup dev test eval demo
+.PHONY: help setup dev test eval demo public
 
 help: ## List the commands
 	@awk -F ':.*## ' '/^[a-z]+:.*## / {printf "  make %-7s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -32,3 +32,6 @@ demo: ## Build the dashboard and serve everything from one address
 	pnpm --dir frontend build
 	@echo "Open http://127.0.0.1:8000"
 	uv run --locked python -m argus.api
+
+public: ## Build the recorded demo for a static host, and scan it for leaks
+	pnpm --dir frontend build:public

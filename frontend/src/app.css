@@ -92,6 +92,32 @@
   font-size: var(--t-sm);
   font-weight: 700;
 }
+/* Public demo only */
+.banner--recorded {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--s4);
+  flex: none;
+  /* Stays in view while a phone scrolls the page. */
+  position: sticky;
+  top: 0;
+  z-index: 6;
+}
+.banner--recorded details {
+  font-size: var(--t-xs);
+  font-weight: 400;
+}
+.banner--recorded summary {
+  cursor: pointer;
+}
+.banner--recorded details p {
+  max-width: 80ch;
+  padding: var(--s1) 0;
+}
+.source {
+  color: var(--ink-2);
+  font-size: 0.8125rem;
+}
 
 .board {
   display: grid;

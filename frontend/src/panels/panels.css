@@ -97,6 +97,12 @@
   overflow: auto;
   font-size: var(--t-xs);
 }
+.attack__recorded {
+  max-height: 7em;
+  padding: var(--s2) var(--s3);
+  background: var(--attacker-soft);
+  overflow: auto;
+}
 .attack__text {
   border-color: var(--attacker);
   background: var(--attacker-soft);

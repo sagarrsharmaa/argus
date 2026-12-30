@@ -55,10 +55,12 @@ export function IdChips({ ids, label }: { ids: readonly string[]; label: string 
 }
 
 export function RunBadges({ result }: { result: ArmResult }) {
+  const { recorded } = useArgus();
   return (
     <>
+      {recorded && <span className="badge badge--review">Recorded</span>}
       {!result.provider.ai && <span className="badge badge--review">NO AI</span>}
-      {result.from_cache && (
+      {result.from_cache && !recorded && (
         <span className="badge" title="Every model reply came from the saved cache, not a live call">
           Cached replies
         </span>

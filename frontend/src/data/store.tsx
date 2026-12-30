@@ -12,7 +12,8 @@ import {
 import type { EvaluationReport, Health, Incident, IncidentSummary, Injection } from "../types";
 import { findActiveRun, rememberRun, type ActiveRun } from "./activeRun";
 import { analysisReducer, idleAnalysis, type AnalysisState } from "./analysis";
-import { ApiError, httpApi, type Api } from "./api";
+import { ApiError, type Api } from "./api";
+import type { Manifest } from "./recordedApi";
 
 export type View = "device" | "group";
 
@@ -24,6 +25,10 @@ export type View = "device" | "group";
  */
 export interface Argus {
   fixture: boolean;
+  /** True only in the public demo, which replays recorded runs and analyses nothing. */
+  recorded: boolean;
+  /** What was recorded. Null outside the public demo, and until it has loaded. */
+  manifest: Manifest | null;
   health: Health | null;
   incidents: IncidentSummary[];
   incident: Incident | null;
@@ -62,11 +67,15 @@ const messageOf = (error: unknown) => (error instanceof Error ? error.message : 
 
 interface ProviderProps {
   children: ReactNode;
-  api?: Api;
+  api: Api;
   fixture?: boolean;
+  /** Given only by the public demo. */
+  loadManifest?: () => Promise<Manifest>;
 }
 
-export function ArgusProvider({ children, api = httpApi, fixture = false }: ProviderProps) {
+export function ArgusProvider({ children, api, fixture = false, loadManifest }: ProviderProps) {
+  const recorded = loadManifest !== undefined;
+  const [manifest, setManifest] = useState<Manifest | null>(null);
   const [health, setHealth] = useState<Health | null>(null);
   const [incidents, setIncidents] = useState<IncidentSummary[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -120,9 +129,10 @@ export function ArgusProvider({ children, api = httpApi, fixture = false }: Prov
 
   useEffect(() => {
     let active = true;
-    Promise.all([api.health(), api.incidents(), findActiveRun(api)]).then(
-      ([nextHealth, list, unfinished]) => {
+    Promise.all([api.health(), api.incidents(), findActiveRun(api), loadManifest?.() ?? null]).then(
+      ([nextHealth, list, unfinished, nextManifest]) => {
         if (!active) return;
+        setManifest(nextManifest);
         setHealth(nextHealth);
         setIncidents(list);
         const first = list.find((item) => item.id === unfinished?.incidentId) ?? list[0];
@@ -134,7 +144,7 @@ export function ArgusProvider({ children, api = httpApi, fixture = false }: Prov
     return () => {
       active = false;
     };
-  }, [api]);
+  }, [api, loadManifest]);
 
   useEffect(() => {
     if (!selectedId) return;
@@ -174,7 +184,7 @@ export function ArgusProvider({ children, api = httpApi, fixture = false }: Prov
       dispatch({ type: "requested", injection, compare });
       try {
         const { analysis_id } = await api.startAnalysis({ incident_id: incidentId, injection, compare });
-        if (!fixture) rememberRun(analysis_id, compare); // before the check: the server runs it either way
+        if (!fixture && !recorded) rememberRun(analysis_id, compare); // before the check: the server runs it either way
         if (current()) follow(analysis_id);
       } catch (error) {
         if (!current()) return;
@@ -184,7 +194,7 @@ export function ArgusProvider({ children, api = httpApi, fixture = false }: Prov
         if (current()) setBlockedBy(unfinished);
       }
     },
-    [api, fixture, incidentId, abandonRun, follow, setHighlight],
+    [api, fixture, recorded, incidentId, abandonRun, follow, setHighlight],
   );
 
   const showActiveRun = useMemo(() => {
@@ -230,6 +240,8 @@ export function ArgusProvider({ children, api = httpApi, fixture = false }: Prov
   const value = useMemo<Argus>(
     () => ({
       fixture,
+      recorded,
+      manifest,
       health,
       incidents,
       incident,
@@ -250,6 +262,8 @@ export function ArgusProvider({ children, api = httpApi, fixture = false }: Prov
     }),
     [
       fixture,
+      recorded,
+      manifest,
       health,
       incidents,
       incident,
