@@ -1,0 +1,190 @@
+.app {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+  min-height: 100vh;
+  padding: var(--s3) var(--s4);
+}
+
+.skip {
+  position: absolute;
+  top: var(--s2);
+  left: var(--s2);
+  z-index: 10;
+  padding: var(--s2) var(--s4);
+  background: var(--ink);
+  color: var(--ink-inverse);
+}
+.skip:not(:focus) {
+  clip-path: inset(50%);
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2) var(--s5);
+}
+.top__brand {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  font-size: var(--t-lg);
+  font-weight: 800;
+}
+.top__brand circle {
+  fill: var(--ink);
+}
+.top__incident {
+  flex: 1 1 300px;
+  padding-left: var(--s5);
+  border-left: 1px solid var(--line-strong);
+}
+.top__incident h1 {
+  font-size: var(--t-xl);
+  font-weight: 700;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+.top__incident p {
+  color: var(--ink-2);
+}
+.top__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--s4);
+}
+.top__tools span {
+  display: block;
+  color: var(--ink-2);
+  font-size: var(--t-xs);
+}
+.top__tools select {
+  max-width: 17rem;
+}
+.top__provider {
+  max-width: 280px;
+}
+.top__provider b {
+  display: block;
+  min-height: 30px;
+}
+
+.banners {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+.banner {
+  flex: 1 1 auto;
+  padding: 4px var(--s3);
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+  font-size: var(--t-xs);
+}
+.banner .badge {
+  margin-left: var(--s3);
+}
+.banner--stop {
+  background: var(--ink);
+  color: var(--ink-inverse);
+  font-size: var(--t-sm);
+  font-weight: 700;
+}
+
+.board {
+  display: grid;
+  gap: var(--s3);
+  flex: 1;
+}
+.board__network,
+.board__case,
+.board__contest,
+.board__proof {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+  min-width: 0;
+  min-height: 0;
+}
+.graph {
+  min-height: 460px;
+}
+.board__act {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+  gap: var(--s3);
+}
+
+@media (min-width: 1200px) {
+  .board {
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  }
+}
+@media (min-width: 1400px) {
+  .board {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2.25fr);
+  }
+  .board__case {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.95fr);
+  }
+  /* The two verdicts stay beside each other, even on a laptop. */
+  .versus__arms {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .versus__arms .verdict {
+    font-size: 1.2rem;
+  }
+}
+
+/* One screen on a laptop or projector: columns scroll, the page does not. */
+@media (min-width: 1200px) and (min-height: 760px) {
+  .app {
+    height: 100vh;
+    overflow: hidden;
+  }
+  .board {
+    grid-template-rows: minmax(0, 1fr);
+    min-height: 0;
+  }
+  .graph {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  .timeline {
+    flex: 0 0 auto;
+    max-height: 32%;
+  }
+  .board__case {
+    overflow-y: auto;
+  }
+  .board__case > *,
+  .board__contest > *,
+  .board__proof > * {
+    flex-shrink: 0;
+  }
+}
+@media (min-width: 1400px) and (min-height: 760px) {
+  .board__case {
+    grid-template-rows: minmax(0, 1fr);
+    overflow: visible;
+  }
+  .board__contest,
+  .board__proof {
+    overflow-y: auto;
+  }
+  .board__contest > .versus {
+    flex: 1 0 auto;
+  }
+  .board__proof > .evidence {
+    flex: 1 1 0;
+    min-height: 25.5rem;
+    overflow-y: auto;
+  }
+  /* Full width keeps the approval short, so its buttons stay on screen under the claims. */
+  .board__proof > .board__act {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
