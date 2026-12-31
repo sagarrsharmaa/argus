@@ -1,44 +1,48 @@
-# Public demo
+# Deployment
 
-A static copy of the dashboard that replays recorded ARGUS runs. It has no backend, no key and no model call. The live app stays on your laptop: `make dev` or `make demo`.
+There are two versions:
 
-## What is public
+- **The full version** runs on your own computer: `make demo`, then <http://127.0.0.1:8000>. Do not host it.
+- **The public copy** is a folder of static files that you can put on a web host. The simulator and the fixed rules run inside each visitor's browser, so every tab has its own shop and there is no server of ours. It has no AI, no voice and no search for hidden weaknesses.
 
-- The three incidents. The campus traffic comes from CTU-13. The office incidents and all device texts are synthetic.
-- 18 recorded runs, six for each incident, with both agents' answers and events. The rule that chose the lies is in `selection_rule` in `frontend/public-demo/data/index.json`, and on the page under "Recorded ...".
-- The evaluation reports from `reports/`, the model name and the recording time.
+## Publish the public copy
 
-## What is not
+1. Build and check it from the repository's main folder:
 
-- The API, voice, your Claude login, `.env`, the audit log, the model cache and the raw captures.
-- Visitors cannot type a lie. Approval changes only their own page and is lost on reload.
+   ```bash
+   make public
+   ```
 
-## Rebuild
+   To add a link to a video of the full version, run `PUBLIC_VIDEO_URL=https://... make public` instead. The first build downloads five Python packages.
 
-```
-make public
-```
+2. **Go on only if it prints "Leak check passed".** Otherwise do not publish the folder.
 
-This writes `frontend/dist-public/` and then scans it for keys, `.env` values, local paths, emails, outside addresses and unexpected files. If the scan fails, do not publish the folder.
+3. Deploy from inside the finished folder:
 
-To record again after the agents, incidents or reports change, run this first:
+   ```bash
+   cd frontend/dist-public
+   vercel --prod
+   ```
 
-```
-uv run python -m argus.export_public
-```
+   - **Never deploy from the main folder, and never use Vercel's Git import.** Both would use the whole repository instead of the checked files. If Vercel offers to connect a Git repository, say no.
+   - Each build empties `dist-public`, including Vercel's `.vercel` link. When Vercel asks again, link to the existing project and pick the same one. Otherwise you get a second project with another address.
 
-It uses your configured model and reuses saved replies. It stops at 40 new model calls and writes nothing if a run fails. Run it again to continue.
+4. Check that the security headers are live:
 
-## Deploy
+   ```bash
+   curl -sI https://YOUR-ADDRESS/ | grep -i content-security-policy
+   ```
 
-Deploy the finished folder, never the repository. Vercel then has nothing to build:
+   It must print a line with `default-src 'none'`. If it does not, take the page down: the headers from `vercel.json` are missing. Their source is `frontend/public-demo/vercel.json`.
 
-```
-vercel deploy frontend/dist-public --prod
-```
+5. Open the address in a private window, to see what visitors see. Press **Break it** and follow the story to the end. If Vercel asks for a login, change Deployment Protection in the project's settings.
 
-`vercel.json` in that folder sets the security headers. Its source is `frontend/public-demo/vercel.json`.
+## Do not host the full version
 
-A rebuild empties the folder, including the `.vercel` link that the command may leave there. Choose the same project when Vercel asks again.
+The server listens on 127.0.0.1 and refuses other host names. Do not open it with a tunnel or a proxy, because it has:
 
-After deploying, open the address in a private window, replay one lie and check that the browser console has no errors.
+- **No login.** Every visitor could break the shop, start over and approve fixes.
+- **One shop for everybody.** Visitors would change it for each other.
+- **No limits.** Every investigation can use your AI account, and every call your Voqalize credits.
+
+Hosting it would first need a login, a separate shop for each visitor, limits on AI use and calls, and a notice about what Voqalize stores (see "Privacy" in the [README](../README.md)).

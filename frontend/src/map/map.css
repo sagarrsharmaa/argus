@@ -1,0 +1,255 @@
+/* Sizes inside the drawing are in its own units, which are pixels on a 1440 px wide screen. */
+.map {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+.map__svg {
+  display: block;
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  overflow: visible;
+}
+.holder,
+.tag-holder {
+  overflow: visible;
+}
+.tag-holder {
+  pointer-events: none;
+}
+
+.node {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  padding: 8px 10px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 8px;
+  background: var(--raised);
+  color: var(--ink);
+  font-size: 14.5px;
+  line-height: 17px;
+  text-align: left;
+}
+.node > * {
+  flex: none;
+}
+.node--strained {
+  border-color: var(--strained);
+}
+.node--overloaded,
+.node--failing {
+  border-width: 3px;
+  border-color: var(--failing);
+}
+.node--users {
+  justify-content: center;
+  border-style: dashed;
+  background: none;
+}
+button.node:hover {
+  background: var(--panel);
+}
+.node:focus-visible,
+.node.is-picked {
+  outline: 3px solid var(--act);
+  outline-offset: 2px;
+}
+.node__name {
+  overflow: hidden;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 21px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.node__plain {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--ink-2);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+.node__status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: auto;
+  font-weight: 650;
+}
+.text--fine {
+  color: var(--fine-ink);
+}
+.text--strained {
+  color: var(--strained-ink);
+}
+.text--overloaded,
+.text--failing {
+  color: var(--failing-ink);
+}
+.is-dim {
+  opacity: 0.35;
+}
+
+.mark {
+  flex: none;
+  fill: var(--line-strong);
+}
+.mark--fine {
+  fill: var(--fine);
+}
+.mark--strained {
+  fill: var(--strained);
+}
+.mark--failing {
+  fill: none;
+  stroke: var(--failing);
+  stroke-width: 4;
+}
+.mark--unknown {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 2;
+}
+.mark--overloaded {
+  fill: var(--failing);
+}
+
+/* The waiting line */
+.line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 17px;
+  font-variant-numeric: tabular-nums;
+}
+.line__places {
+  display: flex;
+  flex: 1;
+  gap: 2px;
+  height: 11px;
+}
+.line__places i {
+  flex: 1;
+  border-radius: 1px;
+  background: var(--line);
+}
+.line__places .is-taken {
+  background: var(--strained);
+}
+.line--full .is-taken {
+  background: var(--failing);
+}
+.line--full .line__count {
+  font-weight: 700;
+}
+
+/* The traffic */
+.flow,
+.flow__beat,
+.flow__bed {
+  fill: none;
+}
+.flow__bed {
+  stroke: var(--line);
+  stroke-width: 1.5;
+}
+.flow--first {
+  stroke: var(--fine);
+  stroke-linejoin: round;
+}
+.flow__beat {
+  stroke: var(--ground);
+  stroke-dasharray: 3 21;
+  opacity: 0.55;
+}
+.flow--retry {
+  stroke: var(--strained);
+  stroke-dasharray: 9 3;
+}
+.flow__label {
+  fill: var(--strained-ink);
+  stroke: var(--ground);
+  stroke-width: 4;
+  font-size: 17px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  paint-order: stroke;
+}
+.is-moving .flow__beat,
+.is-moving .flow--retry {
+  animation: along 1s linear infinite;
+}
+@keyframes along {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .is-moving .flow__beat,
+  .is-moving .flow--retry {
+    animation: none;
+  }
+}
+
+/* What we broke */
+.tag {
+  display: flex;
+  gap: 6px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 0 8px;
+  border-radius: 4px;
+  background: var(--act);
+  color: var(--act-ink);
+  font-size: 14.5px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  line-height: 24px;
+  white-space: nowrap;
+}
+.tag__text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The line under the map */
+.map__note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--s5);
+  min-height: var(--touch);
+  color: var(--ink-2);
+  font-size: var(--t-sm);
+}
+/* As high as the legend, so that the map keeps its size when a service is picked. */
+p.map__note {
+  flex-wrap: nowrap;
+  justify-content: space-between;
+  color: var(--ink);
+  line-height: 1.375rem;
+}
+p.map__note .link {
+  flex: none;
+}
+.legend li {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+}
+.swatch {
+  width: 1.75rem;
+  height: 0.6rem;
+  background: var(--fine);
+}
+.swatch--retry {
+  background: repeating-linear-gradient(90deg, var(--strained) 0 9px, transparent 9px 12px);
+}
+.swatch--line {
+  flex: none;
+  width: 2.5rem;
+}

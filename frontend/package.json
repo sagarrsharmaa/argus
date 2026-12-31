@@ -1,5 +1,5 @@
 {
-  "name": "argus-dashboard",
+  "name": "blackbox-dashboard",
   "private": true,
   "version": "0.1.0",
   "type": "module",
@@ -7,14 +7,12 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "build:public": "tsc --noEmit && VITE_RECORDED=1 vite build && node scripts/check-public.mjs",
+    "build:public": "tsc --noEmit -p tsconfig.public.json && node scripts/build-public.mjs && node scripts/check-public.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
   "dependencies": {
     "@fontsource-variable/archivo": "^6.0.2",
-    "@fontsource-variable/baloo-2": "^6.0.2",
-    "@fontsource/ibm-plex-mono": "^6.0.2",
     "@pipecat-ai/client-js": "^1.13.0",
     "@voqalize/client-transport": "0.5.0",
     "react": "^19.3.1",
@@ -26,6 +24,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",
     "jsdom": "^31.3.0",
+    "pyodide": "0.29.5",
     "typescript": "^7.1.2",
     "vite": "^8.4.6",
     "vitest": "^5.1.2"

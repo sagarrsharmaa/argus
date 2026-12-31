@@ -1,0 +1,45 @@
+/* The page fills the window together with the line above it, not on its own. */
+#root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+#root > .app {
+  flex: 1;
+  min-height: 0;
+}
+
+.public-note {
+  padding: var(--s2) var(--s4);
+  border-bottom: 1px solid var(--line);
+  background: var(--raised);
+  font-size: var(--t-sm);
+  text-align: center;
+}
+.public-note a {
+  color: inherit;
+  font-weight: 600;
+}
+.public-note .public-note__small {
+  color: var(--ink-2);
+  font-weight: 400;
+}
+
+.boot {
+  display: grid;
+  gap: var(--s4);
+  justify-items: start;
+  max-width: 34rem;
+  margin: 18vh auto 0;
+  padding: 0 var(--s4);
+}
+.boot h1 {
+  margin: 0;
+  font-size: var(--t-xl);
+  line-height: 1.15;
+}
+.boot progress {
+  width: 100%;
+  height: var(--s3);
+  accent-color: var(--fine);
+}

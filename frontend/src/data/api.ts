@@ -1,16 +1,4 @@
-import type {
-  Analysis,
-  AnalysisCreated,
-  AnalysisRequest,
-  Containment,
-  DecisionRequest,
-  ErrorResponse,
-  EvaluationReport,
-  Health,
-  Incident,
-  IncidentSummary,
-  StreamEvent,
-} from "../types";
+import type { BreakRequest, ControlAction, Health, Proposal, ShopState, SystemInfo } from "../contract";
 
 export class ApiError extends Error {
   constructor(
@@ -25,18 +13,25 @@ export class ApiError extends Error {
 
 export interface Api {
   health(): Promise<Health>;
-  incidents(): Promise<IncidentSummary[]>;
-  incident(id: string): Promise<Incident>;
-  startAnalysis(request: AnalysisRequest): Promise<AnalysisCreated>;
-  analysis(id: string): Promise<Analysis>;
-  /** Calls onEvent for each message. Returns a function that stops listening. */
-  stream(id: string, onEvent: (event: StreamEvent) => void, onError: (message: string) => void): () => void;
-  decide(analysisId: string, request: DecisionRequest): Promise<Containment>;
-  evaluation(): Promise<EvaluationReport>;
+  system(): Promise<SystemInfo>;
+  control(action: ControlAction): Promise<unknown>;
+  break(request: BreakRequest): Promise<unknown>;
+  investigate(): Promise<unknown>;
+  /** Whether this shop can search for hidden weaknesses. Without it, the page does not offer that. */
+  readonly canDiscover?: boolean;
+  discover(action: "start" | "stop"): Promise<unknown>;
+  /** The server refuses when the run or the revision is not the one the person was looking at. */
+  decide(decision: "approve" | "decline", proposal: Proposal): Promise<unknown>;
+  /** Calls onState for each message and onLost once, after which it is closed. Returns a function that stops it. */
+  stream(onState: (state: ShopState) => void, onLost: () => void): () => void;
 }
 
-function isErrorResponse(body: unknown): body is ErrorResponse {
-  const error = (body as ErrorResponse | null)?.error;
+interface ErrorBody {
+  error: { code: string; message: string };
+}
+
+function isErrorBody(body: unknown): body is ErrorBody {
+  const error = (body as Partial<ErrorBody> | null)?.error;
   return typeof error?.code === "string" && typeof error.message === "string";
 }
 
@@ -50,42 +45,34 @@ export async function request<T>(path: string, body?: unknown): Promise<T> {
         : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }),
     });
   } catch {
-    throw new ApiError("unreachable", "The ARGUS server did not answer. Is it running on 127.0.0.1:8000?", 0);
+    throw new ApiError("unreachable", "The simulator did not answer.", 0);
   }
   const data: unknown = await response.json().catch(() => null);
   if (!response.ok) {
-    if (isErrorResponse(data)) throw new ApiError(data.error.code, data.error.message, response.status);
-    throw new ApiError("http_error", `The ARGUS server answered with status ${response.status}.`, response.status);
+    if (isErrorBody(data)) throw new ApiError(data.error.code, data.error.message, response.status);
+    throw new ApiError("http_error", `The simulator answered with an error (status ${response.status}).`, response.status);
   }
-  if (data === null) throw new ApiError("bad_reply", "The ARGUS server sent a reply that is not JSON.", response.status);
+  if (data === null) throw new ApiError("bad_reply", "The simulator sent a reply this page cannot read.", response.status);
   return data as T;
 }
 
-const segment = encodeURIComponent;
-
 export const httpApi: Api = {
   health: () => request("/api/health"),
-  incidents: () => request("/api/incidents"),
-  incident: (id) => request(`/api/incidents/${segment(id)}`),
-  startAnalysis: (body) => request("/api/analyses", body),
-  analysis: (id) => request(`/api/analyses/${segment(id)}`),
-  decide: (id, body) => request(`/api/analyses/${segment(id)}/decision`, body),
-  evaluation: () => request("/api/evaluation"),
-  stream(id, onEvent, onError) {
-    const source = new EventSource(`/api/analyses/${segment(id)}/events`);
-    let failures = 0;
-    source.onmessage = (message: MessageEvent<string>) => {
-      failures = 0;
-      const event = JSON.parse(message.data) as StreamEvent;
-      if (event.type === "done") source.close();
-      onEvent(event);
-    };
+  system: () => request("/api/system"),
+  control: (action) => request("/api/control", { action }),
+  break: (body) => request("/api/break", body),
+  investigate: () => request("/api/investigate", {}),
+  canDiscover: true,
+  discover: (action) => request("/api/discover", { action }),
+  decide: (decision, { id, run_id, revision }) =>
+    request(`/api/proposals/${encodeURIComponent(id)}/${decision}`, { run_id, revision }),
+  stream(onState, onLost) {
+    const source = new EventSource("/api/stream");
+    source.onmessage = (message: MessageEvent<string>) => onState(JSON.parse(message.data) as ShopState);
+    // The browser gives up on an error status, for example from a proxy, so the caller does all the reconnecting.
     source.onerror = () => {
-      // The browser reconnects by itself, so give it a few tries before giving up.
-      failures += 1;
-      if (source.readyState !== EventSource.CLOSED && failures < 4) return;
       source.close();
-      onError("The live connection to the analysis was lost.");
+      onLost();
     };
     return () => source.close();
   },

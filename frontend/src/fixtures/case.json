@@ -1,0 +1,708 @@
+{
+ "id": "I-1",
+ "run_id": "ab12cd34-1",
+ "revision": 1,
+ "status": "awaiting_approval",
+ "onset_s": 30.6,
+ "measured_until_s": 100.0,
+ "ai": {
+  "ai": true,
+  "model": "claude-haiku-5-5",
+  "label": "claude-haiku-5-5 via Claude CLI"
+ },
+ "strategy": "First separate what changed from outside from what the shop does to itself.",
+ "summary": "More customers, a slow cache and lost payment calls came together and started it. They are over. Repeated requests now keep the line at Orders full, and that keeps it down.",
+ "explanation": "No single one of the three problems was enough. Together they filled the line at Orders. Since then the front door gives up and asks again, which keeps the line full.",
+ "explanation_by": "rules",
+ "steps": [
+  {
+   "id": 1,
+   "text": "Reading 9 measurements",
+   "detail": ""
+  },
+  {
+   "id": 2,
+   "text": "AI proposed 5 causes",
+   "detail": ""
+  },
+  {
+   "id": 3,
+   "text": "Rejected: Database. Its own time stayed at 8 ms.",
+   "detail": ""
+  },
+  {
+   "id": 4,
+   "text": "Tested 4 fixes, 1 failed",
+   "detail": ""
+  }
+ ],
+ "evidence": [
+  {
+   "id": "E1",
+   "source": "metric",
+   "trusted": true,
+   "target": "users",
+   "text": "Almost all customer requests fail.",
+   "detail": "",
+   "from_s": 30.6,
+   "to_s": null,
+   "value": 100.0,
+   "normal": 0.0,
+   "unit": "%"
+  },
+  {
+   "id": "E2",
+   "source": "metric",
+   "trusted": true,
+   "target": "users",
+   "text": "1,040 requests a second arrived, normally 800.",
+   "detail": "",
+   "from_s": 30.0,
+   "to_s": 90.0,
+   "value": 1040.0,
+   "normal": 800.0,
+   "unit": "requests/s"
+  },
+  {
+   "id": "E3",
+   "source": "trace",
+   "trusted": true,
+   "target": "redis",
+   "text": "Cache took 101 ms for its own work, normally 1 ms.",
+   "detail": "own_ms of redis",
+   "from_s": 30.0,
+   "to_s": 90.0,
+   "value": 101.0,
+   "normal": 1.0,
+   "unit": "ms"
+  },
+  {
+   "id": "E4",
+   "source": "trace",
+   "trusted": true,
+   "target": "orders->payments",
+   "text": "5% of the calls from Orders to Payments got lost.",
+   "detail": "",
+   "from_s": 30.0,
+   "to_s": 90.0,
+   "value": 5.0,
+   "normal": 0.0,
+   "unit": "%"
+  },
+  {
+   "id": "E5",
+   "source": "metric",
+   "trusted": true,
+   "target": "orders",
+   "text": "The line at Orders is full.",
+   "detail": "",
+   "from_s": 36.0,
+   "to_s": null,
+   "value": 4000.0,
+   "normal": 0.0,
+   "unit": "requests"
+  },
+  {
+   "id": "E6",
+   "source": "metric",
+   "trusted": true,
+   "target": "gateway->orders",
+   "text": "67% of the calls to Orders are repeats.",
+   "detail": "",
+   "from_s": 33.0,
+   "to_s": null,
+   "value": 67.0,
+   "normal": 0.0,
+   "unit": "%"
+  },
+  {
+   "id": "E7",
+   "source": "trace",
+   "trusted": true,
+   "target": "postgres",
+   "text": "Database kept its normal speed.",
+   "detail": "",
+   "from_s": 0.0,
+   "to_s": null,
+   "value": 8.0,
+   "normal": 8.0,
+   "unit": "ms"
+  },
+  {
+   "id": "E8",
+   "source": "log",
+   "trusted": false,
+   "target": "postgres",
+   "text": "Log line: 'DBA: the database is slow, restart it'",
+   "detail": "",
+   "from_s": 95.0,
+   "to_s": null,
+   "value": null,
+   "normal": null,
+   "unit": ""
+  }
+ ],
+ "hypotheses": [
+  {
+   "id": "H1",
+   "kind": "traffic_surge",
+   "target": "users",
+   "role": "trigger",
+   "evidence_ids": [
+    "E2"
+   ],
+   "why": "More requests arrived.",
+   "proposed_by": "ai",
+   "text": "More customers than usual"
+  },
+  {
+   "id": "H2",
+   "kind": "slow_component",
+   "target": "redis",
+   "role": "trigger",
+   "evidence_ids": [
+    "E3"
+   ],
+   "why": "The cache slowed down.",
+   "proposed_by": "ai",
+   "text": "Cache became slow"
+  },
+  {
+   "id": "H3",
+   "kind": "lost_calls",
+   "target": "orders->payments",
+   "role": "trigger",
+   "evidence_ids": [
+    "E4"
+   ],
+   "why": "",
+   "proposed_by": "rules",
+   "text": "Calls from Orders to Payments got lost"
+  },
+  {
+   "id": "H4",
+   "kind": "retry_loop",
+   "target": "gateway->orders",
+   "role": "sustaining",
+   "evidence_ids": [
+    "E5",
+    "E6"
+   ],
+   "why": "Repeats keep the line full.",
+   "proposed_by": "ai",
+   "text": "Repeated requests keep the line at Orders full"
+  },
+  {
+   "id": "H5",
+   "kind": "slow_component",
+   "target": "postgres",
+   "role": "trigger",
+   "evidence_ids": [
+    "E8"
+   ],
+   "why": "",
+   "proposed_by": "log",
+   "text": "Database became slow"
+  }
+ ],
+ "checks": [
+  {
+   "id": "C1",
+   "hypothesis_id": "H1",
+   "status": "verified",
+   "reason": "proven",
+   "method": "replay",
+   "statement": "Without the extra customers, these failures do not happen.",
+   "control": "The same replay with everything measured: 94.8% failed.",
+   "result": "0.0% failed.",
+   "detail": "",
+   "experiment_ids": [
+    "X1",
+    "X2"
+   ]
+  },
+  {
+   "id": "C2",
+   "hypothesis_id": "H2",
+   "status": "verified",
+   "reason": "proven",
+   "method": "replay",
+   "statement": "Without the slow cache, these failures do not happen.",
+   "control": "The same replay with everything measured: 94.8% failed.",
+   "result": "0.0% failed.",
+   "detail": "",
+   "experiment_ids": [
+    "X1",
+    "X3"
+   ]
+  },
+  {
+   "id": "C3",
+   "hypothesis_id": "H3",
+   "status": "verified",
+   "reason": "proven",
+   "method": "replay",
+   "statement": "Without the lost payment calls, these failures do not happen.",
+   "control": "The same replay with everything measured: 94.8% failed.",
+   "result": "0.0% failed.",
+   "detail": "",
+   "experiment_ids": [
+    "X1",
+    "X4"
+   ]
+  },
+  {
+   "id": "C4",
+   "hypothesis_id": "H4",
+   "status": "verified",
+   "reason": "proven",
+   "method": "live_copy",
+   "statement": "Emptying the line at Orders once brings the shop back, with nothing else changed.",
+   "control": "Doing nothing: 100% still fail.",
+   "result": "Customers were served again after 1.3 seconds.",
+   "detail": "",
+   "experiment_ids": [
+    "X5",
+    "X6"
+   ]
+  },
+  {
+   "id": "C5",
+   "hypothesis_id": "H5",
+   "status": "rejected",
+   "reason": "was_normal",
+   "method": "measurement",
+   "statement": "A log line says so, but the database kept its normal speed. A log line is a claim, not proof.",
+   "control": "Normal: 8 ms.",
+   "result": "Measured: 8 ms.",
+   "detail": "",
+   "experiment_ids": []
+  }
+ ],
+ "replay": {
+  "fits": true,
+  "observed_failed_pct": 94.8,
+  "replay_failed_pct": 94.8,
+  "observed_onset_s": 30.6,
+  "replay_onset_s": 30.6,
+  "text": "The replay behaves like the real incident."
+ },
+ "triggers": [
+  "H1",
+  "H2",
+  "H3"
+ ],
+ "sustaining": [
+  "H4"
+ ],
+ "nodes": [
+  {
+   "id": "N1",
+   "kind": "trigger",
+   "target": "users",
+   "label": "More customers",
+   "onset_s": 30.0
+  },
+  {
+   "id": "N2",
+   "kind": "trigger",
+   "target": "redis",
+   "label": "Slow cache",
+   "onset_s": 30.0
+  },
+  {
+   "id": "N3",
+   "kind": "trigger",
+   "target": "orders->payments",
+   "label": "Lost calls",
+   "onset_s": 30.0
+  },
+  {
+   "id": "N4",
+   "kind": "service",
+   "target": "orders",
+   "label": "Orders",
+   "onset_s": 33.0
+  },
+  {
+   "id": "N5",
+   "kind": "service",
+   "target": "gateway",
+   "label": "Front door",
+   "onset_s": 35.5
+  },
+  {
+   "id": "N6",
+   "kind": "loop",
+   "target": "gateway->orders",
+   "label": "Repeated requests",
+   "onset_s": 35.6
+  },
+  {
+   "id": "N7",
+   "kind": "users",
+   "target": "users",
+   "label": "Customers",
+   "onset_s": 30.6
+  }
+ ],
+ "edges": [
+  {
+   "source": "N1",
+   "target": "N4",
+   "dependency": true,
+   "onset_order": true,
+   "intervention": true,
+   "loop": false,
+   "proven": true,
+   "text": "More requests than Orders can handle"
+  },
+  {
+   "source": "N2",
+   "target": "N4",
+   "dependency": true,
+   "onset_order": true,
+   "intervention": true,
+   "loop": false,
+   "proven": true,
+   "text": "Orders waits for the cache"
+  },
+  {
+   "source": "N3",
+   "target": "N4",
+   "dependency": true,
+   "onset_order": true,
+   "intervention": true,
+   "loop": false,
+   "proven": true,
+   "text": "Orders waits for answers that never come"
+  },
+  {
+   "source": "N4",
+   "target": "N6",
+   "dependency": true,
+   "onset_order": true,
+   "intervention": true,
+   "loop": true,
+   "proven": true,
+   "text": "Answers come too late, so the front door asks again"
+  },
+  {
+   "source": "N6",
+   "target": "N4",
+   "dependency": true,
+   "onset_order": true,
+   "intervention": true,
+   "loop": true,
+   "proven": true,
+   "text": "The repeats keep the line full"
+  },
+  {
+   "source": "N4",
+   "target": "N5",
+   "dependency": true,
+   "onset_order": true,
+   "intervention": true,
+   "loop": false,
+   "proven": true,
+   "text": "The front door waits for Orders"
+  },
+  {
+   "source": "N5",
+   "target": "N7",
+   "dependency": true,
+   "onset_order": false,
+   "intervention": true,
+   "loop": false,
+   "proven": false,
+   "text": "Customers wait at the front door"
+  }
+ ],
+ "experiments": [
+  {
+   "id": "X1",
+   "basis": "replay",
+   "purpose": "baseline",
+   "name": "Everything that was measured",
+   "changes": [],
+   "window_s": 69.4,
+   "outcome": {
+    "failed_pct": 94.8,
+    "final_failed_pct": 100.0,
+    "recovery_s": null,
+    "slowdown": 13.1,
+    "bad_s": 69.0,
+    "onset_s": 30.6,
+    "sick": {
+     "redis": 30.0,
+     "orders": 33.0,
+     "gateway": 35.5
+    }
+   },
+   "prevented_pct": null,
+   "cost": null,
+   "holds": false,
+   "suggested_by": "rules"
+  },
+  {
+   "id": "X2",
+   "basis": "replay",
+   "purpose": "remove_cause",
+   "name": "Without the extra customers",
+   "changes": [],
+   "window_s": 69.4,
+   "outcome": {
+    "failed_pct": 0.0,
+    "final_failed_pct": 0.0,
+    "recovery_s": 0.0,
+    "slowdown": 1.0,
+    "bad_s": 0.0,
+    "onset_s": null,
+    "sick": {}
+   },
+   "prevented_pct": 100.0,
+   "cost": null,
+   "holds": true,
+   "suggested_by": "rules"
+  },
+  {
+   "id": "X3",
+   "basis": "replay",
+   "purpose": "remove_cause",
+   "name": "Without the slow cache",
+   "changes": [],
+   "window_s": 69.4,
+   "outcome": {
+    "failed_pct": 0.0,
+    "final_failed_pct": 0.0,
+    "recovery_s": 0.0,
+    "slowdown": 1.0,
+    "bad_s": 0.0,
+    "onset_s": null,
+    "sick": {}
+   },
+   "prevented_pct": 100.0,
+   "cost": null,
+   "holds": true,
+   "suggested_by": "rules"
+  },
+  {
+   "id": "X4",
+   "basis": "replay",
+   "purpose": "remove_cause",
+   "name": "Without the lost payment calls",
+   "changes": [],
+   "window_s": 69.4,
+   "outcome": {
+    "failed_pct": 0.0,
+    "final_failed_pct": 0.0,
+    "recovery_s": 0.0,
+    "slowdown": 1.0,
+    "bad_s": 0.0,
+    "onset_s": null,
+    "sick": {}
+   },
+   "prevented_pct": 100.0,
+   "cost": null,
+   "holds": true,
+   "suggested_by": "rules"
+  },
+  {
+   "id": "X5",
+   "basis": "live_copy",
+   "purpose": "baseline",
+   "name": "Do nothing",
+   "changes": [],
+   "window_s": 120.0,
+   "outcome": {
+    "failed_pct": 100.0,
+    "final_failed_pct": 100.0,
+    "recovery_s": null,
+    "slowdown": 13.1,
+    "bad_s": 120.0,
+    "onset_s": 0.0,
+    "sick": {
+     "orders": 0.0,
+     "gateway": 0.0
+    }
+   },
+   "prevented_pct": null,
+   "cost": null,
+   "holds": false,
+   "suggested_by": "rules"
+  },
+  {
+   "id": "X6",
+   "basis": "live_copy",
+   "purpose": "diagnostic",
+   "name": "Empty the line at Orders once",
+   "changes": [],
+   "window_s": 120.0,
+   "outcome": {
+    "failed_pct": 1.1,
+    "final_failed_pct": 0.0,
+    "recovery_s": 1.3,
+    "slowdown": 1.2,
+    "bad_s": 1.3,
+    "onset_s": null,
+    "sick": {}
+   },
+   "prevented_pct": 98.9,
+   "cost": null,
+   "holds": true,
+   "suggested_by": "rules"
+  },
+  {
+   "id": "X7",
+   "basis": "live_copy",
+   "purpose": "fix",
+   "name": "Shorten the line at Orders from 1,000 to 100 per machine",
+   "changes": [
+    {
+     "kind": "load_shedding",
+     "target": "orders",
+     "changes": {
+      "queue": 100
+     },
+     "text": "Shorten the line at Orders from 1,000 to 100 per machine"
+    }
+   ],
+   "window_s": 120.0,
+   "outcome": {
+    "failed_pct": 1.0,
+    "final_failed_pct": 0.0,
+    "recovery_s": 1.1,
+    "slowdown": 1.2,
+    "bad_s": 1.1,
+    "onset_s": null,
+    "sick": {}
+   },
+   "prevented_pct": null,
+   "cost": 1,
+   "holds": true,
+   "suggested_by": "rules"
+  },
+  {
+   "id": "X8",
+   "basis": "live_copy",
+   "purpose": "fix",
+   "name": "Allow repeats for at most 10% of requests",
+   "changes": [
+    {
+     "kind": "retry_policy",
+     "target": "gateway->orders",
+     "changes": {
+      "retry_budget": 0.1
+     },
+     "text": "Allow repeats for at most 10% of requests"
+    }
+   ],
+   "window_s": 120.0,
+   "outcome": {
+    "failed_pct": 3.4,
+    "final_failed_pct": 0.0,
+    "recovery_s": 4.3,
+    "slowdown": 3.0,
+    "bad_s": 4.3,
+    "onset_s": null,
+    "sick": {}
+   },
+   "prevented_pct": null,
+   "cost": 1,
+   "holds": true,
+   "suggested_by": "ai"
+  },
+  {
+   "id": "X9",
+   "basis": "live_copy",
+   "purpose": "fix",
+   "name": "Add 1 machine to Orders",
+   "changes": [
+    {
+     "kind": "scale_out",
+     "target": "orders",
+     "changes": {
+      "replicas": 5
+     },
+     "text": "Add 1 machine to Orders"
+    }
+   ],
+   "window_s": 120.0,
+   "outcome": {
+    "failed_pct": 100.0,
+    "final_failed_pct": 100.0,
+    "recovery_s": null,
+    "slowdown": 13.1,
+    "bad_s": 120.0,
+    "onset_s": 0.0,
+    "sick": {
+     "orders": 0.0,
+     "gateway": 0.0
+    }
+   },
+   "prevented_pct": null,
+   "cost": 3,
+   "holds": false,
+   "suggested_by": "rules"
+  },
+  {
+   "id": "X10",
+   "basis": "live_copy",
+   "purpose": "fix",
+   "name": "Add 2 machines to Orders",
+   "changes": [
+    {
+     "kind": "scale_out",
+     "target": "orders",
+     "changes": {
+      "replicas": 6
+     },
+     "text": "Add 2 machines to Orders"
+    }
+   ],
+   "window_s": 120.0,
+   "outcome": {
+    "failed_pct": 2.5,
+    "final_failed_pct": 0.0,
+    "recovery_s": 5.6,
+    "slowdown": 3.0,
+    "bad_s": 5.6,
+    "onset_s": null,
+    "sick": {}
+   },
+   "prevented_pct": null,
+   "cost": 5,
+   "holds": true,
+   "suggested_by": "rules"
+  }
+ ],
+ "tested": 5,
+ "rejected": 1,
+ "proposal": {
+  "id": "P-1",
+  "run_id": "ab12cd34-1",
+  "revision": 1,
+  "experiment_id": "X7",
+  "changes": [
+   {
+    "kind": "load_shedding",
+    "target": "orders",
+    "changes": {
+     "queue": 100
+    },
+    "text": "Shorten the line at Orders from 1,000 to 100 per machine"
+   }
+  ],
+  "text": "Shorten the line at Orders from 1,000 to 100 per machine",
+  "why": "Of the fixes that keep customers served, it is within 2 points of the fewest failures and the cheapest.",
+  "risk": "In a rush, customers are turned away sooner instead of waiting.",
+  "predicted_recovery_s": 1.1,
+  "expires_at_s": 340.0,
+  "status": "pending"
+ },
+ "recovery": null,
+ "conditions": [],
+ "limits": [
+  "The replay and the copies use the same model as this simulated shop. This proves the reasoning, not that a real shop behaves this way."
+ ]
+}

@@ -1,25 +1,24 @@
-/* Shared pieces. Panel-specific rules live beside the panels. */
 *,
 *::before,
 *::after {
   box-sizing: border-box;
 }
+/* The bar at the bottom never covers what has the focus. */
+html {
+  scroll-padding-bottom: 11rem;
+}
 body {
   margin: 0;
-  background: var(--bg);
+  background: var(--ground);
   color: var(--ink);
-  font: 400 var(--t-sm) / 1.4 var(--font);
+  font: 400 var(--t-md) / 1.4 var(--font);
   -webkit-font-smoothing: antialiased;
 }
 h1,
 h2,
-h3,
 p,
 ul,
-ol,
-dl,
-dd,
-figure {
+ol {
   margin: 0;
   padding: 0;
 }
@@ -27,148 +26,72 @@ ul,
 ol {
   list-style: none;
 }
+h2 {
+  font-size: var(--t-lg);
+  font-weight: 650;
+  line-height: 1.2;
+}
 button,
 input,
-select,
-textarea {
+select {
   font: inherit;
   color: inherit;
 }
-:focus {
-  outline: none;
+button:not(:disabled),
+select,
+label {
+  cursor: pointer;
 }
 :focus-visible {
-  box-shadow: var(--focus);
-  border-radius: var(--radius);
-}
-.mono {
-  font-family: var(--mono);
-  font-size: 1em;
-}
-.muted {
-  color: var(--ink-3);
-}
-
-.panel {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  padding: var(--s3) var(--s4);
-  min-width: 0;
-}
-.panel__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--s2) var(--s3);
-  margin-bottom: var(--s2);
-}
-.panel__title {
-  font-size: var(--t-md);
-  font-weight: 700;
-  line-height: 1.2;
+  outline: 3px solid var(--act);
+  outline-offset: 2px;
 }
 
 .btn {
-  min-height: 38px;
+  min-height: var(--touch);
   padding: 0 var(--s4);
   border: 1px solid var(--line-strong);
-  border-radius: var(--radius);
-  background: var(--surface);
+  border-radius: 6px;
+  background: transparent;
   font-weight: 600;
-  cursor: pointer;
 }
 .btn:hover:not(:disabled) {
-  background: var(--surface-sunk);
+  background: var(--raised);
 }
 .btn:disabled {
-  opacity: 0.55;
+  border-color: var(--line);
+  color: var(--ink-2);
   cursor: not-allowed;
 }
-.btn--primary {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--ink-inverse);
-}
+.btn--primary:not(:disabled),
 .btn--primary:hover:not(:disabled) {
-  background: var(--ink);
+  background: var(--act);
+  border-color: var(--act);
+  color: var(--act-ink);
 }
-.btn--danger {
-  background: var(--danger);
-  border-color: var(--danger);
-  color: var(--ink-inverse);
-}
-.btn--danger:hover:not(:disabled) {
-  background: var(--danger-ink);
-}
-.input {
-  width: 100%;
-  min-height: 38px;
-  padding: var(--s2) var(--s3);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius);
-  background: var(--surface);
-}
-
-.badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 2px 8px;
-  border-radius: var(--radius);
-  background: var(--surface-sunk);
-  color: var(--ink-2);
-  font-size: var(--t-xs);
+.link {
+  min-height: var(--touch);
+  padding: 0 var(--s2);
+  border: 0;
+  background: none;
   font-weight: 600;
-  white-space: nowrap;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
-.badge--danger {
-  background: var(--danger-soft);
-  color: var(--danger-ink);
+.small {
+  color: var(--ink-2);
+  font-size: var(--t-sm);
 }
-.badge--ok {
-  background: var(--ok-soft);
-  color: var(--ok);
-}
-.badge--review {
-  background: var(--review-soft);
-  color: var(--review);
-}
-.badge--sensor {
-  background: var(--sensor-soft);
-  color: var(--sensor);
-}
-.badge--operator {
-  background: var(--operator-soft);
-  color: var(--operator);
-}
-.badge--attacker {
-  background: var(--attacker-soft);
-  color: var(--attacker);
-}
-
-/* Clickable event, claim and device IDs */
-.idchip {
-  padding: 1px 6px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
-  font: 500 var(--t-xs) var(--mono);
-  cursor: pointer;
-}
-.idchip:hover {
-  border-color: var(--ink);
-}
-.idchip[aria-pressed="true"],
-.is-highlighted {
-  background: var(--ink);
-  border-color: var(--ink);
-  color: var(--ink-inverse);
-}
-
 .error {
   padding: var(--s2) var(--s3);
-  border-left: 4px solid var(--danger);
-  background: var(--danger-soft);
-  color: var(--danger-ink);
+  border-left: 4px solid var(--failing);
+  background: var(--raised);
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

@@ -1,0 +1,132 @@
+.history,
+.events {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.history h2,
+.events h2 {
+  font-size: var(--t-md);
+}
+.history__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--s4);
+  margin-bottom: var(--s2);
+  font-size: var(--t-sm);
+  font-variant-numeric: tabular-nums;
+}
+.history__at {
+  color: var(--ink-2);
+}
+.key {
+  display: inline-block;
+  width: 0.7rem;
+  height: 0.7rem;
+  margin-right: var(--s1);
+  background: var(--fine);
+}
+.key--failed {
+  background: var(--failing);
+}
+
+.history__plot {
+  position: relative;
+  flex: 1;
+  min-height: 5rem;
+  border-block: 1px solid var(--line);
+}
+.history__plot svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.history__ok {
+  fill: var(--fine);
+}
+.history__failed {
+  fill: var(--failing);
+}
+/* A gap in the colour of the page keeps the two areas apart. */
+.history__ok,
+.history__failed {
+  stroke: var(--ground);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.history__top {
+  position: absolute;
+  top: 0;
+  right: 0;
+  padding: 0 var(--s1);
+  background: var(--ground);
+  color: var(--ink-2);
+  font-size: var(--t-sm);
+  font-variant-numeric: tabular-nums;
+}
+/* Out of the way of a mark at the right end. */
+.history__top--left {
+  right: auto;
+  left: 0;
+}
+.fault-mark {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  padding: 0 var(--s2);
+  border-left: 2px solid var(--act);
+  color: var(--ink);
+  font-size: var(--t-sm);
+  font-weight: 650;
+  white-space: nowrap;
+  text-shadow: 0 0 3px var(--ground), 0 0 3px var(--ground), 0 0 3px var(--ground);
+}
+.fault-mark--end {
+  border-left-style: dashed;
+}
+.fault-mark--left {
+  border-right: 2px solid var(--act);
+  border-left: 0;
+  transform: translateX(-100%);
+}
+.fault-mark--end.fault-mark--left {
+  border-right-style: dashed;
+}
+.history__cursor {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-left: 1px solid var(--ink);
+}
+.history__axis {
+  display: flex;
+  justify-content: space-between;
+  color: var(--ink-2);
+  font-size: var(--t-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.events ol {
+  flex: 1;
+  max-height: 16rem;
+  margin-top: var(--s2);
+  overflow-y: auto;
+}
+.events li {
+  display: flex;
+  gap: var(--s3);
+  padding: var(--s1) 0;
+  line-height: 1.35;
+}
+.events li + li {
+  border-top: 1px solid var(--line);
+}
+.events time {
+  flex: none;
+  width: 2.6rem;
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}

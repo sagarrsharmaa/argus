@@ -1,223 +1,421 @@
 .app {
   display: flex;
   flex-direction: column;
-  gap: var(--s2);
-  min-height: 100vh;
-  padding: var(--s3) var(--s4);
+  min-height: 100dvh;
+}
+.column {
+  width: 100%;
+  max-width: 84rem;
+  margin-inline: auto;
+  padding-inline: var(--s5);
+}
+main.column {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
 }
 
-.skip {
-  position: absolute;
-  top: var(--s2);
-  left: var(--s2);
-  z-index: 10;
-  padding: var(--s2) var(--s4);
-  background: var(--ink);
-  color: var(--ink-inverse);
-}
-.skip:not(:focus) {
-  clip-path: inset(50%);
-}
-
+/* Top line */
 .top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--s2) var(--s5);
+  background: var(--panel);
 }
-.top__brand {
+.top__row {
   display: flex;
   align-items: center;
-  gap: var(--s2);
-  font-size: var(--t-lg);
+  gap: var(--s4);
+  min-height: 3.5rem;
+}
+.top__name {
   font-weight: 800;
+  font-stretch: 125%;
 }
-.top__brand circle {
-  fill: var(--ink);
+.top__simulated {
+  margin-right: auto;
+  color: var(--ink-2);
+  font-size: var(--t-sm);
 }
-.top__incident {
-  flex: 1 1 300px;
-  padding-left: var(--s5);
-  border-left: 1px solid var(--line-strong);
+.top__note {
+  color: var(--strained-ink);
+  font-weight: 650;
 }
-.top__incident h1 {
-  font-size: var(--t-xl);
+
+/* What is not needed for the story */
+.more {
+  position: relative;
+}
+.more__panel {
+  position: absolute;
+  z-index: 3;
+  top: calc(100% + var(--s2));
+  right: 0;
+  display: grid;
+  gap: var(--s2);
+  width: min(20rem, calc(100vw - 2rem));
+  padding: var(--s4);
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--panel);
+}
+.more__panel[hidden] {
+  display: none;
+}
+.more__panel > p {
+  margin-top: var(--s2);
+}
+.more__choices {
+  display: grid;
+  gap: var(--s2);
+}
+
+/* The five steps */
+.rail {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: var(--s2);
+  margin-top: var(--s4);
+}
+.rail button {
+  width: 100%;
+  min-height: var(--touch);
+  padding: 0;
+  border: 0;
+  border-top: 3px solid var(--line-strong);
+  background: none;
+  text-align: left;
+}
+.rail button:disabled {
+  border-color: var(--line);
+  color: var(--ink-2);
+}
+.rail [aria-current] {
+  border-color: var(--act);
   font-weight: 700;
-  line-height: 1.1;
+}
+.rail__now {
+  display: none;
+}
+
+/* One title and one sentence */
+.say {
+  margin-top: var(--s5);
+}
+.say h1 {
+  font-size: var(--t-xl);
+  font-weight: 650;
+  font-stretch: 92%;
+  line-height: 1.15;
   text-wrap: balance;
 }
-.top__incident p {
+.say h1:focus-visible {
+  outline-offset: 6px;
+}
+.say > p:not(.sr-only) {
+  max-width: 56rem;
+  margin-top: var(--s2);
   color: var(--ink-2);
-}
-.top__tools {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  gap: var(--s4);
-}
-.top__tools span {
-  display: block;
-  color: var(--ink-2);
-  font-size: var(--t-xs);
-}
-.top__tools select {
-  max-width: 17rem;
-}
-.top__provider {
-  max-width: 280px;
-}
-.top__provider b {
-  display: block;
-  min-height: 30px;
+  font-size: var(--t-lg);
+  text-wrap: pretty;
 }
 
-.banners {
+/* One picture */
+.stage {
+  display: grid;
+  gap: var(--s4);
+  margin-top: var(--s5);
+}
+/* On a larger screen it has the same room on every step, so that what is around it stays where it is. */
+@media (min-width: 48.01rem) {
+  .stage {
+    align-content: center;
+    min-height: min(36rem, 100dvh - 29.5rem);
+  }
+}
+.is-old {
+  filter: grayscale(0.9);
+  opacity: 0.75;
+}
+
+/* Everything else, and the search next to it */
+.under {
+  display: grid;
+  grid-template-columns: 8.5rem minmax(0, 1fr);
+  margin-block: var(--s3);
+}
+.details {
+  grid-area: 2 / 1 / auto / -1;
+}
+.discover {
+  display: contents;
+}
+.discover > p,
+.discover__now {
+  grid-area: 1 / 1 / auto / -1;
+}
+.discover > p:empty {
+  display: none;
+}
+.discover > button {
+  grid-area: 2 / 2;
+  place-self: start;
+}
+.discover__now progress {
+  width: 100%;
+  height: var(--s2);
+  accent-color: var(--act);
+}
+.discover__parts {
+  margin-top: var(--s2);
+  padding-left: var(--s4);
+  border-left: 3px solid var(--line-strong);
+}
+.details summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+  list-style: none;
+}
+.details summary::-webkit-details-marker {
+  display: none;
+}
+.details[open] .details__show,
+.details:not([open]) .details__hide {
+  display: none;
+}
+.details__body {
+  display: grid;
+  gap: var(--s5);
+  padding-top: var(--s3);
+}
+.details__body > section {
+  min-width: 0;
+}
+.details__body section > p {
+  max-width: 48rem;
+  margin-top: var(--s2);
+}
+
+/* What to do now. It is always in the same place. */
+.go {
+  position: sticky;
+  z-index: 2;
+  bottom: 0;
   display: flex;
   flex-wrap: wrap;
-  gap: var(--s2);
+  align-items: center;
+  gap: var(--s2) var(--s4);
+  margin-top: auto;
+  padding-block: var(--s3);
+  border-top: 1px solid var(--line);
+  background: var(--ground);
 }
-.banner {
-  flex: 1 1 auto;
-  padding: 4px var(--s3);
-  border-radius: var(--radius);
-  background: var(--accent-soft);
-  font-size: var(--t-xs);
+.go .btn {
+  min-height: 3.5rem;
+  padding-inline: var(--s5);
+  font-size: var(--t-lg);
 }
-.banner .badge {
-  margin-left: var(--s3);
-}
-.banner--stop {
-  background: var(--ink);
-  color: var(--ink-inverse);
-  font-size: var(--t-sm);
+.go .go__main {
+  min-width: 15rem;
   font-weight: 700;
 }
-/* Public demo only */
-.banner--recorded {
+.go__wait {
+  display: flex;
+  align-items: center;
+  min-width: 15rem;
+  min-height: 3.5rem;
+  color: var(--ink-2);
+}
+.go__talk {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s2);
+}
+.go > .error,
+.go__note {
+  flex-basis: 100%;
+}
+.go__note {
+  order: -1;
+  font-weight: 650;
+}
+.go__note:empty,
+.talk__phrase {
+  display: none;
+}
+.talk {
+  flex: 1 1 20rem;
+}
+.talk [role="status"]:empty {
+  display: none;
+}
+.talk ol {
+  max-height: 6rem;
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+}
+
+/* Choosing faults */
+.choose {
+  width: min(46rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  padding: var(--s5);
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--ink);
+}
+.choose::backdrop {
+  background: rgb(8 17 20 / 0.7);
+}
+.choose ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+  gap: var(--s2);
+  margin: var(--s4) 0;
+}
+.choose li {
+  padding: var(--s2) var(--s3);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.choose li.is-on {
+  border-color: var(--act);
+  background: var(--raised);
+}
+.choose label {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s3);
+  min-height: var(--touch);
+}
+.choose label:has(:disabled) {
+  color: var(--ink-2);
+  cursor: not-allowed;
+}
+.choose input {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0.1rem 0 0;
+  accent-color: var(--act);
+}
+.choose select {
+  width: 100%;
+  min-height: var(--touch);
+  margin-top: var(--s2);
+  padding: 0 var(--s2);
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: var(--panel);
+}
+.choose__plain {
+  display: block;
+  color: var(--ink-2);
+  font-size: var(--t-sm);
+}
+.choose__amount {
+  color: var(--ink-2);
+  font-size: var(--t-sm);
+}
+.choose__end {
   display: flex;
   flex-wrap: wrap;
-  gap: 0 var(--s4);
-  flex: none;
-  /* Stays in view while a phone scrolls the page. */
-  position: sticky;
-  top: 0;
-  z-index: 6;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--s2);
 }
-/* Always one line high. The opened text hangs over the page, so the board keeps its size. */
-.banner--recorded details {
-  flex: 1 1 20rem;
-  min-width: 0;
-  height: 1.4em;
-  align-self: center;
-  font-size: var(--t-xs);
-  font-weight: 400;
-}
-.banner--recorded summary {
-  cursor: pointer;
-}
-.banner--recorded details p {
-  max-width: 80ch;
-  margin-left: calc(-1 * var(--s3));
-  padding: var(--s1) var(--s3);
-  background: var(--ink);
-}
-.source {
-  color: var(--ink-2);
-  font-size: 0.8125rem;
+.choose__end p {
+  margin-right: auto;
 }
 
-.board {
-  display: grid;
-  gap: var(--s3);
-  flex: 1;
-}
-.board__network,
-.board__case,
-.board__contest,
-.board__proof {
-  display: flex;
-  flex-direction: column;
-  gap: var(--s3);
-  min-width: 0;
-  min-height: 0;
-}
-.graph {
-  min-height: 460px;
-}
-.board__act {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
-  gap: var(--s3);
-}
-
-@media (min-width: 1200px) {
-  .board {
-    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+@media (max-width: 48rem) {
+  .column {
+    padding-inline: var(--s4);
   }
-}
-@media (min-width: 1400px) {
-  .board {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 2.25fr);
+  .top__row {
+    flex-wrap: wrap;
+    gap: 0 var(--s3);
+    padding-block: var(--s2);
   }
-  .board__case {
-    display: grid;
-    grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.95fr);
+  .top__name {
+    margin-right: auto;
   }
-  /* The two verdicts stay beside each other, even on a laptop. */
-  .versus__arms {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .top__simulated {
+    order: 1;
+    width: 100%;
   }
-  .versus__arms .verdict {
-    font-size: 1.2rem;
+  /* The names do not fit side by side. One line names the step, and the buttons keep theirs for a screen reader. */
+  .rail {
+    gap: var(--s1);
+    margin-top: var(--s3);
   }
-}
-
-/* One screen on a laptop or projector: columns scroll, the page does not. */
-@media (min-width: 1200px) and (min-height: 760px) {
-  .app {
-    height: 100vh;
-    overflow: hidden;
+  .rail button {
+    font-size: 0;
   }
-  .board {
-    grid-template-rows: minmax(0, 1fr);
-    min-height: 0;
+  .rail__now {
+    display: block;
+    margin-top: -2.1rem;
+    color: var(--ink-2);
+    pointer-events: none;
   }
-  .graph {
-    flex: 1 1 auto;
-    min-height: 0;
+  .rail__now b {
+    color: var(--ink);
   }
-  .timeline {
-    flex: 0 0 auto;
-    max-height: 32%;
+  .say {
+    margin-top: var(--s4);
   }
-  .board__case {
-    overflow-y: auto;
+  .say > p:not(.sr-only) {
+    font-size: var(--t-md);
   }
-  .board__case > *,
-  .board__contest > *,
-  .board__proof > * {
-    flex-shrink: 0;
+  .stage {
+    gap: var(--s3);
+    margin-top: var(--s3);
   }
-}
-@media (min-width: 1400px) and (min-height: 760px) {
-  .board__case {
-    grid-template-rows: minmax(0, 1fr);
-    overflow: visible;
+  .under {
+    margin-block: 0;
   }
-  .board__contest,
-  .board__proof {
-    overflow-y: auto;
+  .discover > p,
+  .discover__now {
+    margin-top: var(--s2);
   }
-  .board__contest > .versus {
-    flex: 1 0 auto;
+  .go {
+    gap: var(--s2);
+    margin-inline: calc(-1 * var(--s4));
+    padding: var(--s2) var(--s4);
   }
-  .board__proof > .evidence {
+  .go .btn {
+    flex: none;
+    min-height: 3.25rem;
+    padding-inline: var(--s3);
+  }
+  .go .go__main,
+  .go__wait {
     flex: 1 1 0;
-    min-height: 25.5rem;
-    overflow-y: auto;
+    min-width: 0;
+    min-height: 3.25rem;
   }
-  /* Full width keeps the approval short, so its buttons stay on screen under the claims. */
-  .board__proof > .board__act {
-    grid-template-columns: minmax(0, 1fr);
+  .go .go__main:has(+ .go__second) {
+    padding-inline: var(--s2);
+    font-size: var(--t-md);
+  }
+  /* The microphone is enough for the button. What to say stands below it. */
+  .go__phrase {
+    position: absolute;
+    overflow: hidden;
+    width: 1px;
+    height: 1px;
+    clip-path: inset(50%);
+  }
+  .talk__phrase {
+    display: inline;
+    color: var(--ink);
+  }
+  .talk {
+    flex-basis: 100%;
+    line-height: 1.3;
   }
 }

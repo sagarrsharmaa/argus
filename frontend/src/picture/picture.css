@@ -1,0 +1,159 @@
+/* Sizes inside a drawing are pixels at its full width. */
+.picture {
+  margin: 0;
+}
+.picture svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.picture figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--s4);
+  min-height: 1.25rem;
+  margin-top: var(--s2);
+}
+.scale {
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+}
+.scale i {
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  background: var(--strained);
+}
+.ten {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.lengths {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 18rem));
+  gap: var(--s4) 3rem;
+}
+.lengths figure {
+  margin: 0;
+}
+.lengths svg {
+  display: block;
+  width: 100%;
+  margin-top: var(--s2);
+}
+.word {
+  fill: var(--ink);
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.word--quiet {
+  fill: var(--ink-2);
+  font-weight: 400;
+}
+.word--loop {
+  fill: var(--strained-ink);
+}
+
+.mark-taken {
+  fill: var(--strained);
+}
+.mark-free {
+  fill: var(--line-strong);
+}
+
+.box {
+  fill: var(--raised);
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+}
+.box--strained {
+  stroke: var(--strained);
+}
+.box--overloaded,
+.box--failing {
+  stroke: var(--failing);
+  stroke-width: 3;
+}
+
+.pipe {
+  fill: none;
+  stroke: var(--fine);
+  stroke-width: 6;
+}
+.pipe--sick {
+  stroke: var(--line-strong);
+}
+.loop-arrow {
+  fill: none;
+  stroke: var(--strained);
+  stroke-width: 7;
+}
+.loop-arrow__head {
+  fill: var(--strained);
+}
+.crawl {
+  fill: none;
+  stroke: var(--ground);
+  stroke-width: 7;
+  stroke-dasharray: 3 25;
+}
+.is-moving .crawl {
+  animation: crawl 1.2s linear infinite;
+}
+@keyframes crawl {
+  to {
+    stroke-dashoffset: -28;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .is-moving .crawl {
+    animation: none;
+  }
+}
+
+.parcel {
+  fill: var(--fine);
+}
+.parcel__string {
+  fill: none;
+  stroke: var(--ground);
+  stroke-width: 2.5;
+}
+.parcel--lost {
+  fill: none;
+  stroke: var(--failing);
+  stroke-width: 2.5;
+}
+
+/* A shop that is lit, or closed */
+.front {
+  display: block;
+  width: 100%;
+}
+.front path {
+  stroke: var(--fine-ink);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+.front__house {
+  fill: var(--raised);
+}
+.front .front__light {
+  fill: var(--fine-ink);
+  stroke: none;
+}
+.front--down path {
+  fill: none;
+  stroke: var(--failing);
+}
+.front--down .front__cross {
+  stroke-width: 6;
+}
+.front--untouched .front__house {
+  stroke-dasharray: 6 5;
+}

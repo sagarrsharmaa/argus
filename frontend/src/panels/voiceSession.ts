@@ -1,9 +1,12 @@
 import { request } from "../data/api";
-import type { VoiceSessionRequest } from "../types";
+
+export type Speaker = "you" | "blackbox";
 
 export interface VoiceCallbacks {
-  onHighlight(ids: string[]): void;
-  onLine(who: "you" | "argus", text: string): void;
+  onFocus(services: string[]): void;
+  onLine(who: Speaker, text: string): void;
+  /** Whether BLACKBOX is talking now. */
+  onSpeaking(speaking: boolean): void;
   onEnded(): void;
   onError(message: string): void;
 }
@@ -21,30 +24,38 @@ function isConnectBody(body: unknown): body is ConnectBody {
   return typeof params?.endpoint === "string";
 }
 
-/** The IDs of a highlight command, or null for any other command. Voice can do nothing else on screen. */
-export function highlightIds(data: { command: string; payload?: unknown }): string[] | null {
-  if (data.command !== "highlight") return null;
-  const ids = (data.payload as { ids?: unknown } | null | undefined)?.ids;
-  return Array.isArray(ids) ? ids.filter((id): id is string => typeof id === "string") : null;
+/** The services of a focus command, or null for any other command. Voice can do nothing else on screen. */
+export function focusServices(data: { command: string; payload?: unknown }): string[] | null {
+  if (data.command !== "focus") return null;
+  const services = (data.payload as { services?: unknown } | null | undefined)?.services;
+  return Array.isArray(services) ? services.filter((name): name is string => typeof name === "string") : null;
+}
+
+/** What to do about a microphone that does not work, for each type of device error. */
+export function microphoneMessage(type: string): string {
+  if (type === "permissions") {
+    return "The browser blocked the microphone. Allow it in the address bar, then press Start talking again.";
+  }
+  if (type === "not-found") return "No microphone was found. Plug one in, or use the buttons below.";
+  if (type === "in-use") return "Another app is using the microphone. Close it, then press Start talking again.";
+  return "The microphone does not work here. Everything also works with the buttons below.";
 }
 
 /**
- * Starts one read-only voice call. The secret key stays on the ARGUS server.
- * The libraries load only now, after the person pressed Start.
+ * Starts one voice call. The secret key stays on the BLACKBOX server.
+ * The libraries load only now, after the person pressed Start talking.
  */
 export async function startVoice(
-  analysisId: string,
   audio: HTMLAudioElement,
   on: VoiceCallbacks,
   signal: AbortSignal,
 ): Promise<VoiceCall> {
-  const payload: VoiceSessionRequest = { analysis_id: analysisId };
   const [{ PipecatClient, RTVIEvent }, { createVoqalizeTransport, VoqalizeMediaManager }, body] = await Promise.all([
     import("@pipecat-ai/client-js"),
     import("@voqalize/client-transport"),
-    request<unknown>("/api/voice/session", payload),
+    request<unknown>("/api/voice/session", {}),
   ]);
-  if (!isConnectBody(body)) throw new Error("The voice service sent a reply ARGUS does not understand.");
+  if (!isConnectBody(body)) throw new Error("The voice service sent a reply BLACKBOX does not understand.");
   signal.throwIfAborted();
 
   const mediaManager = new VoqalizeMediaManager();
@@ -58,16 +69,18 @@ export async function startVoice(
     if (track.kind === "audio" && !participant?.local) audio.srcObject = new MediaStream([track]);
   });
   client.on(RTVIEvent.UICommand, (data) => {
-    const ids = highlightIds(data);
-    if (ids) on.onHighlight(ids);
+    const services = focusServices(data);
+    if (services) on.onFocus(services);
   });
   client.on(RTVIEvent.UserTranscript, (data) => {
     if (data.final) on.onLine("you", data.text);
   });
   client.on(RTVIEvent.BotOutput, (data) => {
-    if (data.output_type === "sentence") on.onLine("argus", data.text);
+    if (data.output_type === "sentence") on.onLine("blackbox", data.text);
   });
-  client.on(RTVIEvent.DeviceError, () => on.onError("The microphone is not available. Check the browser permission."));
+  client.on(RTVIEvent.BotStartedSpeaking, () => on.onSpeaking(true));
+  client.on(RTVIEvent.BotStoppedSpeaking, () => on.onSpeaking(false));
+  client.on(RTVIEvent.DeviceError, (error) => on.onError(microphoneMessage(error.type)));
   client.on(RTVIEvent.Disconnected, () => on.onEnded());
 
   let stopped = false;
